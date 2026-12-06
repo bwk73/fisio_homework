@@ -1,3 +1,4 @@
+// valida o token: responde "quem é você"
 const jwt = require('jsonwebtoken');
 const AppError = require('../utils/AppError');
 
@@ -10,7 +11,7 @@ function authenticate(req, res, next) {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
-    req.user = { id: Number(payload.sub) };
+    req.user = { id: Number(payload.sub), role: payload.role };
     next();
   } catch {
     throw new AppError('Token inválido ou expirado', 401, 'UNAUTHORIZED');

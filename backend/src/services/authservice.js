@@ -5,12 +5,16 @@ const AppError = require('../utils/AppError');
 
 const SALT_ROUNDS = 12;
 
-function generateToken(userId) {
-  return jwt.sign({ sub: String(userId) }, process.env.JWT_SECRET, {
-    algorithm: 'HS256',
-    expiresIn: process.env.JWT_EXPIRES_IN || '1h',
-  });
-}
+function generateToken(user) {
+    return jwt.sign(
+      { sub: String(user.id), role: user.role },
+      process.env.JWT_SECRET,
+      {
+        algorithm: 'HS256',
+        expiresIn: process.env.JWT_EXPIRES_IN || '1h',
+      }
+    );
+  }
 
 async function register({ name, email, password }) {
   if (!name || !email || !password) {
@@ -50,8 +54,8 @@ async function login({ email, password }) {
   }
 
   return {
-    token: generateToken(user.id),
-    user: { id: user.id, name: user.name, email: user.email },
+    token: generateToken(user),
+    user: { id: user.id, name: user.name, email: user.email, role: user.role },
   };
 }
 
