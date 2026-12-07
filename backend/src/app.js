@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const pool = require('./config/database');
 const authRouter = require('./routes/auth');
 const patientRouter = require('./routes/patients');
@@ -6,6 +7,9 @@ const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// libera o front-end (Vite roda em http://localhost:5173) para chamar esta API
+app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
 
 app.use(express.json());
 

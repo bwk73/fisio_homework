@@ -51,4 +51,29 @@ async function findPatientByIdAndPhysio(id, physioId) {
   return rows[0] || null;
 }
 
-module.exports = { findByEmail, findById, create, createPatient, findPatientsByPhysio, findPatientByIdAndPhysio };
+// altera nome e email de um paciente, mas só se for vinculado ao fisioterapeuta (physioId)
+async function updatePatient({ id, physioId, name, email }) {
+  await pool.query(
+    'UPDATE `user` SET name = ?, email = ? WHERE id = ? AND physio_id = ? AND role = ?',
+    [name, email, id, physioId, 'patient']
+  );
+}
+
+// exclui um paciente, mas só se for vinculado ao fisioterapeuta (physioId)
+async function deletePatient(id, physioId) {
+  await pool.query(
+    'DELETE FROM `user` WHERE id = ? AND physio_id = ? AND role = ?',
+    [id, physioId, 'patient']
+  );
+}
+
+module.exports = {
+  findByEmail,
+  findById,
+  create,
+  createPatient,
+  findPatientsByPhysio,
+  findPatientByIdAndPhysio,
+  updatePatient,
+  deletePatient,
+};
