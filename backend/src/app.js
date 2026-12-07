@@ -2,6 +2,7 @@ const express = require('express');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const authRouter = require('./routes/auth');
+const patientRouter = require('./routes/patients');
 
 app.get('/health', (req, res) => {
   res.json({status: 'ok'});
@@ -29,7 +30,7 @@ const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 app.use(express.json());
 // rotas (/health, /health/db) ...
 app.use('/auth', authRouter);
-
+app.use('/patients', patientRouter);
 // Rota de teste: lança um 404 de propósito
 app.get('/test/not-found', (req, res, next) => {
     throw new AppError('Recurso de teste não encontrado', 404, 'NOT_FOUND');
