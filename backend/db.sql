@@ -5,7 +5,7 @@ CREATE TABLE user (
     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL, // password: "senha12345"
+    password_hash VARCHAR(255) NOT NULL, -- password: "senha12345"
     role ENUM('patient', 'physio', 'admin') NOT NULL DEFAULT 'patient',
     crefito VARCHAR(20) DEFAULT NULL,
     physio_id INT DEFAULT NULL,

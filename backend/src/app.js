@@ -13,6 +13,11 @@ app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
 
 app.use(express.json());
 
+// rota raiz: quem abrir o endereço da API no navegador vê que ela está no ar
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'API fisiohomework no ar' });
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
