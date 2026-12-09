@@ -1,7 +1,7 @@
 // COMUNICAÇÃO FRONTEND/BACKEND com fetch() para fazer requisições HTTP
 
 // endereço do backend (por enquanto, o que roda no seu computador)
-const API_URL = 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 // faz uma requisição ao backend e devolve os dados já convertidos de JSON
 export async function request(path, options = {}) {
