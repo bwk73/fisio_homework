@@ -1,82 +1,107 @@
-# README
-    Este repositório contém o projeto final acadêmico destinado à finalização da unidade curricular de Programação Full Stack do Curso de Análise e Desenvolvimento de Sistemas (ADS) do Centro Universitário UNISENAC - RS em Porto Alegre, Rio Grande do Sul, Brasil, ao final do segundo semestre do ano de 2026.
+# READEME - fisiohomework
 
-    O seu objetivo é o de desenvolver uma aplicação web Full Stack que resolva um problema real por meio de uma interface web, um backend com API REST e um banco de dados.
+Projeto final da disciplina de Programação Full Stack, do Curso de Análise e Desenvolvimento de Sistemas (ADS), do Centro Universitário UniSenac-RS, em Porto Alegre.
 
-> PROPOSTA
-    Fisio Homework, acompanhamento de exercícios domiciliares. Fisioterapeutas passam exercícios para casa e não sabem se o paciente faz. O Fisio Homework mostra ao terapeuta quanto o paciente cumpriu e quando a dor piora, para ele ajustar o tratamento antes da próxima consulta.
+Aplicação web em que o fisioterapeuta cadastra e acompanha seus pacientes. Cada fisioterapeuta vê apenas os próprios pacientes. A tela de exercícios consulta uma API externa (wger) com exercícios de reabilitação e treino.
 
-> PROBLEMAS E USUÁRIOS
-    Pacientes deixam de fazer os exercícios prescritos em casa. O fisioterapeuta não vê se o protocolo foi cumprido e só descobre na consulta seguinte. Hoje a comunicação acontece por foto e WhatsApp. Usando o Fisio Homework:
+## Aplicação publicada
 
-    • Fisioterapeuta: cadastra pacientes, monta protocolos e acompanha a adesão e a dor.
+- Front-end: https://fisio-homework.onrender.com
+- API (back-end): https://fisiohomework-api.onrender.com
 
-    • Paciente: entra no sistema, vê os exercícios do dia, marca o que fez e registra a dor de 0 a 10.
+Atenção: o plano gratuito do Render coloca o back-end para dormir após 15 minutos sem uso. O primeiro acesso depois disso pode levar cerca de 1 minuto.
 
-> REQUISITOS
-    • Frontend moderno: React com Vite.
-    • Backend com API REST: Express.
-    • CRUD: protocolos, exercícios e registros.
-    • Banco de dados: SQLite. 
-    • Requisições assíncronas: o React consome a API com fetch ou Axios.
-    • Login: JWT, com senha armazenada como hash (bcrypt).
-    • API externa: wger ​​2.7 ( https://github.com/wger-project).
-    • Deploy: frontend em Vercel ou Netlify, backend em Render, banco em Render ou Supabase.
-    • Algoritmo: calcular a adesão semanal em percentual. Sinalizar para o profissional quando a dor sobe em dias seguidos. O sistema apenas sinaliza. Não faz diagnóstico.
-    • Cuidado: dados de saúde são sensíveis pela LGPD (Lei 13.709/2018). Use dados fictícios no trabalho.
+## Contas de demonstração
 
-> MODELO DE DADOS
-    - 1 fisioterapeuta : N pacientes
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Fisioterapeuta | dr.joliveira@email.com | admin123 |
+| Fisioterapeuta | dr.mcosta@email.com | admin123 |
+| Administrador | admin@email.com | admin123 |
+| Paciente | ana.silva@email.com | senha123 |
+| Paciente | carlos.souza@email.com | senha123 |
+| Paciente | beatriz.santos@email.com | senha123 |
 
-    - 1 paciente : N protocolos
+Use um fisioterapeuta para acessar a área de pacientes. A área de pacientes é restrita ao perfil de fisioterapeuta.
 
-    - 1 fisioterapeuta : N protocolos
+## Funcionalidades
 
-    - 1 protocolo : N exercícios
+- Login com autenticação JWT
+- CRUD de pacientes (cadastrar, consultar, alterar e excluir)
+- Cada fisioterapeuta acessa somente os próprios pacientes
+- Tela de exercícios com dados da API externa wger, com paginação
 
-    Um registro liga um exercício a uma data.
+## Tecnologias
 
-    - User (id, name, email, passwordHash, role: PHYSIO | PATIENT, crefito, physioId, createdAt, updatedA). 
-   
-    - Protocol (id, title, startDate, endDate, patientId, physioId, sessionsPerWeek, createdAt, archivedAt, updatedAt).
-   
-    - Exercise (id, name, description,externalId, source: WGER | MANUAL, createdAt, updatedA).
-   
-    - ExecutionRecord (id, protocolExerciseId, performedOn, completed, pain, createdAt, updatedAt).
+- Front-end: React, Vite, Bootstrap 5
+- Back-end: Node.js, Express 5
+- Banco de dados: MySQL (mysql2), com TiDB Cloud na versão publicada
+- Autenticação: JWT (jsonwebtoken) e bcryptjs para as senhas
+- API externa: wger (https://wger.de/api/v2/)
+- Deploy: Render (back-end e front-end) e TiDB Cloud (banco de dados)
 
-    - ProtocolExercise (id, protocolId, exerciseId, series, reps, position, instructions, createdAt, updatedAt).
+## Estrutura do projeto
 
-    - ConsentRecord (id, userId, termVersion, acceptanceDate, createdAt, updatedAt).
+```
+fisio_homework/
+  package.json        dependências e script start do back-end
+  backend/
+    db.sql            script do banco de dados
+    src/              app.js, config, routes, controllers, services, repositories, middlewares, utils
+  frontend/           React + Vite
+```
 
-    Como regra de negócio, o registro é único por exercício e por dia. Assim o paciente pode corrigir o registro do mesmo dia sem criar duplicatas. Para que isso seja possível, essa regra ser uma restrição no baco com UNIQUE (protocolExerciseId, performedOn).
+O back-end segue a arquitetura routes > controllers > services > repositories.
 
-> SEGURANÇA NA SERIALIZAÇÃO (toJSON)
-        Na entidade User, o método toJSON() foi sobrescrito para omitir o atributo "passworHash", já que o modificador de acesso private do TypeScript atua apenas em tempo de compilação, sendo removido na conversão para JavaScript, e essa abordagem garante que o JSON.stringify() utilizado pelo Express em res.json(user) não exponha dados sensíveis nas respostas das requisições HTTP.
+## Como executar localmente
 
-> ROTAS DA API REST
-    • POST /auth/login: retorna o token JWT.
-    • GET, POST /pacientes e GET, PUT, DELETE /pacientes/{id}
-    • GET, POST /pacientes/{id}/protocolos e GET, PUT, DELETE /protocolos/{id}
-    • GET, POST /protocolos/{id}/exercicios e PUT, DELETE /exercicios/{id}
-    • GET /exercicios/{id}/video: o backend consulta a YouTube Data API e devolve o vídeo sugerido.
-    • PUT /exercicios/{id}/registros/{data}: cria ou atualiza o registro do dia (upsert).
-    • GET /protocolos/{id}/registros?inicio=&fim=
-    • GET /protocolos/{id}/adesao?semana=: adesão semanal em percentual.
-    • GET /pacientes/{id}/alertas: lista os sinais de dor em alta.
+Requisitos: Node.js e um MySQL local.
 
-> REGRAS DE NEGÓCIO
-    Adesão semanal:
-    adesão = (registros concluídos na semana / (exercícios do protocolo * 7)) * 100
-    OBS: Para exercícios que não são diários, ajuste o denominador pela frequência prescrita.
+1. Clone o repositório e entre na pasta:
+   ```
+   git clone https://github.com/bwk73/fisio_homework.git
+   cd fisio_homework
+   ```
+2. Importe o arquivo `backend/db.sql` no MySQL. Ele cria o banco `fisio_homework_bd`, as tabelas e os dados de teste.
+3. Crie o arquivo `backend/.env` com o conteúdo abaixo, trocando pelos seus valores:
+   ```
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_USER=seu_usuario
+   DB_PASSWORD=sua_senha
+   DB_NAME=fisio_homework_bd
+   JWT_SECRET=uma_chave_secreta_longa
+   JWT_EXPIRES_IN=1h
+   ```
+   Para um banco na nuvem que exige SSL (como o TiDB), acrescente `DB_SSL=true`.
+4. Instale as dependências e inicie o back-end (na raiz do projeto):
+   ```
+   npm install
+   npm start
+   ```
+   A API sobe em http://localhost:3000.
+5. Em outro terminal, inicie o front-end:
+   ```
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   O site abre em http://localhost:5173.
 
-> ALERTA DE DOR 
-    Sinalizar quando a dor registrada sobe em três dias seguidos. O texto da tela deve dizer "sinal para revisão profissional". O sistema não faz diagnóstico.
+Variáveis opcionais: `VITE_API_URL` (endereço da API usado pelo front, padrão http://localhost:3000) e `FRONTEND_URL` (endereço do front liberado no CORS do back-end, padrão http://localhost:5173).
 
-> SEGURANÇA 
-    O paciente acessa apenas os próprios protocolos. O fisioterapeuta acessa apenas os pacientes que cadastrou. 
+## Rotas da API
 
-> TELAS
-    1. Login.
-    2. Detalhe do paciente: protocolos, exercícios e gráfico simples de adesão.
-    3. Formulário de protocolo e de exercício (com o vídeo sugerido pela API).
-    4. Tela do paciente: exercícios do dia, botão de concluído e campo de dor.
+- `GET /` e `GET /health`: verificação de funcionamento
+- `GET /health/db`: verificação da conexão com o banco
+- `POST /auth/register`, `POST /auth/login`, `GET /auth/me`: autenticação
+- `POST /patients`, `GET /patients`, `GET /patients/:id`, `PUT /patients/:id`, `DELETE /patients/:id`: pacientes (somente perfil fisioterapeuta, exige token JWT)
+
+## Trabalhos futuros
+
+- Área do administrador
+- Protocolos de exercícios por paciente, salvos no banco (o schema completo já está no `db.sql`)
+
+## Integrantes
+
+- Benjamin Wainer Kersz (GitHub: bwk73)
